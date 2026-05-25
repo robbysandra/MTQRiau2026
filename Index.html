@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Download Berkas - Sekretariat Dewan Hakim MTQ Riau 2026</title>
+<style>
+:root{
+  --biru:#0d47a1; --biru-hover:#1565c0; --merah:#d32f2f; --kuning:#fff3cd;
+}
+body{font-family:Arial,Helvetica,sans-serif;margin:0;padding:20px;background:#f5f5f5}
+.container{max-width:950px;margin:0 auto;background:#fff;padding:30px;border:1px solid #ddd}
+.header{text-align:center;border-bottom:2px solid var(--biru);padding-bottom:15px;margin-bottom:25px}
+.header h1{margin:0;color:var(--biru);font-size:24px}
+.header h2{margin:5px 0 0;color:#333;font-size:18px}
+.topbar{text-align:right;margin-bottom:15px;font-size:13px}
+.btn{background:var(--biru);color:white;padding:8px 14px;border:none;cursor:pointer;border-radius:3px}
+.btn:hover{background:var(--biru-hover)}
+.btn-danger{background:var(--merah)}
+.btn-danger:hover{background:#b71c1c}
+.btn-small{padding:5px 10px;font-size:13px}
+.section{margin-bottom:25px}
+.section h3{color:var(--biru);border-left:4px solid var(--biru);padding-left:10px;margin:20px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--biru);color:white;padding:10px;text-align:left}
+td{padding:10px;border-bottom:1px solid #ddd;vertical-align:top}
+tr:nth-child(even){background:#f9f9f9}
+a{color:#1976d2;text-decoration:none;font-weight:bold}
+a:hover{text-decoration:underline}
+.badge{display:inline-block;padding:2px 8px;font-size:12px;border-radius:3px;color:white;margin-left:6px}
+.badge-new{background:var(--merah)}
+.warning{margin-top:25px;padding:15px;background:var(--kuning);border:1px solid #ffeeba;color:#856404;font-size:14px}
+.footer{text-align:center;margin-top:25px;padding-top:20px;border-top:1px solid #ddd;color:#666;font-size:13px}
+
+/* Login + Admin Form */
+#loginBox{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:999}
+#loginForm{background:white;padding:30px;width:320px;text-align:center;border-radius:5px}
+#loginForm input{width:100%;padding:10px;margin:10px 0;box-sizing:border-box}
+#errorMsg{color:var(--merah);font-size:13px;display:none}
+#adminPanel{display:none;margin-top:25px;padding-top:25px;border-top:2px dashed #ccc}
+form{background:#f9f9f9;padding:15px;margin-bottom:20px;border:1px solid #ddd;border-radius:4px}
+input,select,textarea{width:100%;padding:8px;margin:5px 0;box-sizing:border-box;font-family:inherit}
+label{font-weight:bold;font-size:13px}
+.loading{text-align:center;padding:30px;color:#666}
+</style>
+</head>
+<body>
+
+<!-- LOGIN MODAL -->
+<div id="loginBox">
+  <div id="loginForm">
+    <h3>Login Admin CMS</h3>
+    <p style="font-size:13px;color:#666">Mode publik bisa langsung lihat. Login untuk edit data.</p>
+    <input type="password" id="pwd" placeholder="Masukkan password admin">
+    <button class="btn" onclick="login()">Masuk Admin</button>
+    <button class="btn" style="background:#666" onclick="closeLogin()">Lihat Publik</button>
+    <p id="errorMsg">Password salah!</p>
+  </div>
+</div>
+
+<!-- HALAMAN UTAMA -->
+<div class="container">
+  <div class="topbar" id="topbar">
+    <button class="btn" onclick="showLogin()">Login Admin</button>
+  </div>
+
+  <div class="header">
+    <h1>SEKRETARIAT DEWAN HAKIM</h1>
+    <h2>MTQ PROVINSI RIAU TAHUN 2026</h2>
+    <p style="margin:5px 0 0;color:#666;font-size:14px">Hotel Angkasa Garden, Pekanbaru</p>
+  </div>
+
+  <!-- KONTEN PUBLIK -->
+  <div id="publicContent" class="loading">Memuat data berkas...</div>
+
+  <div class="warning">
+    <strong>PERHATIAN:</strong>
+    <ol style="margin:10px 0 0 20px;padding:0">
+      <li>Halaman khusus internal Sekretariat Dewan Hakim</li>
+      <li>Dilarang menyebarkan link download ke pihak luar</li>
+      <li>File bertanda BARU wajib diunduh ulang</li>
+      <li>Jika link error, hubungi Koordinator Sekretariat</li>
+    </ol>
+  </div>
+
+  <div class="footer">
+    Sekretariat Dewan Hakim MTQ Riau 2026<br>
+    Koordinator: [Ganti Nama] - [Ganti No HP]<br>
+    <span id="lastUpdate"></span>
+  </div>
+
+  <!-- PANEL ADMIN, MUNCUL SETELAH LOGIN -->
+  <div id="adminPanel">
+    <h2 style="color:var(--biru)">Panel Admin CMS</h2>
+    <div style="text-align:right;margin-bottom:10px">
+      <button class="btn" onclick="exportData()">Export JSON Backup</button>
+      <button class="btn" onclick="document.getElementById('importFile').click()">Import JSON</button>
+      <input type="file" id="importFile" style="display:none" onchange="importData(event)">
+      <button class="btn btn-danger" onclick="logout()">Logout</button>
+    </div>
+
+    <h3>Tambah / Edit Berkas</h3>
+    <form id="formBerkas">
+      <input type="hidden" id="editIndex">
+      <label>Kategori:</label>
+      <select id="kategori" required>
+        <option>FORMULIR WAJIB</option>
+        <option>JUKNIS & REFERENSI</option>
+        <option>APLIKASI & TEMPLATE</option>
+      </select>
+      <label>Nama Berkas:</label>
+      <input type="text" id="nama" placeholder="Contoh: Form Nilai Tilawah Dewasa" required>
+      <label>Link Google Drive / OneDrive:</label>
+      <input type="url" id="link" placeholder="https://drive.google.com/..." required>
+      <label>Format:</label>
+      <input type="text" id="format" placeholder="PDF, Excel, Word" required>
+      <label>Keterangan:</label>
+      <textarea id="keterangan" rows="2" placeholder="Contoh: Revisi bobot nilai Adab"></textarea>
+      <button type="submit" class="btn">Simpan</button>
+      <button type="button" class="btn btn-danger" onclick="resetForm()">Batal</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const PASSWORD = "MTQRiau2026"; // ganti password di sini
+let data = JSON.parse(localStorage.getItem('mtqData')) || [];
+
+// LOGIN LOGIC
+function showLogin(){document.getElementById('loginBox').style.display='flex';}
+function closeLogin(){document.getElementById('loginBox').style.display='none';renderPublic();}
+function login(){
+  if(document.getElementById('pwd').value === PASSWORD){
+    document.getElementById('loginBox').style.display='none';
+    document.getElementById('adminPanel').style.display='block';
+    document.getElementById('topbar').innerHTML='<button class="btn btn-danger" onclick="logout()">Logout Admin</button>';
+    renderPublic();
+  } else {
+    document.getElementById('errorMsg').style.display='block';
+    document.getElementById('pwd').value='';
+  }
+}
+function logout(){
+  document.getElementById('adminPanel').style.display='none';
+  document.getElementById('topbar').innerHTML='<button class="btn" onclick="showLogin()">Login Admin</button>';
+  renderPublic();
+}
+document.getElementById('pwd').addEventListener('keypress',e=>{if(e.key==='Enter') login();});
+
+// FORM HANDLER
+document.getElementById('formBerkas').addEventListener('submit',function(e){
+  e.preventDefault();
+  const item={
+    kategori:document.getElementById('kategori').value,
+    nama:document.getElementById('nama').value,
+    link:document.getElementById('link').value,
+    format:document.getElementById('format').value,
+    keterangan:document.getElementById('keterangan').value,
+    tanggal:new Date().toISOString().split('T')[0]
+  };
+  const idx=document.getElementById('editIndex').value;
+  if(idx==='') data.push(item); else data[idx]=item;
+  saveData(); resetForm(); renderPublic();
+});
+function resetForm(){
+  document.getElementById('formBerkas').reset();
+  document.getElementById('editIndex').value='';
+}
+function editData(idx){
+  const item=data[idx];
+  document.getElementById('editIndex').value=idx;
+  document.getElementById('kategori').value=item.kategori;
+  document.getElementById('nama').value=item.nama;
+  document.getElementById('link').value=item.link;
+  document.getElementById('format').value=item.format;
+  document.getElementById('keterangan').value=item.keterangan;
+  window.scrollTo(0,document.getElementById('adminPanel').offsetTop);
+}
+function deleteData(idx){
+  if(confirm('Hapus berkas ini?')){
+    data.splice(idx,1); saveData(); renderPublic();
+  }
+}
+
+// RENDER PUBLIK
+function renderPublic(){
+  const wrap=document.getElementById('publicContent');
+  if(data.length===0){
+    wrap.innerHTML='<p style="text-align:center;color:#666">Belum ada berkas. Login admin untuk menambah data.</p>';
+    document.getElementById('lastUpdate').textContent='';
+    return;
+  }
+
+  // kelompokkan per kategori
+  const grouped={};
+  let lastDate='2026-01-01';
+  data.forEach(item=>{
+    if(!grouped[item.kategori]) grouped[item.kategori]=[];
+    grouped[item.kategori].push(item);
+    if(item.tanggal>lastDate) lastDate=item.tanggal;
+  });
+
+  let html='';
+  Object.keys(grouped).forEach(kat=>{
+    html+=`<div class="section"><h3>${kat}</h3><table>
+      <tr><th>Nama Berkas</th><th>Format</th><th>Update</th><th>Keterangan</th>${document.getElementById('adminPanel').style.display==='block'?'<th>Aksi</th>':''}</tr>`;
+    grouped[kat].forEach((item,idx)=>{
+      const globalIdx=data.indexOf(item);
+      const isNew=(new Date()-new Date(item.tanggal))/(1000*60*60*24)<3;
+      const tgl=new Date(item.tanggal).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+      html+=`<tr>
+        <td><a href="${item.link}" target="_blank">${item.nama}</a></td>
+        <td>${item.format}</td>
+        <td>${tgl}${isNew?'<span class="badge badge-new">BARU</span>':''}</td>
+        <td>${item.keterangan||'-'}</td>
+        ${document.getElementById('adminPanel').style.display==='block'?`
+        <td>
+          <button class="btn btn-small" onclick="editData(${globalIdx})">Edit</button>
+          <button class="btn btn-small btn-danger" onclick="deleteData(${globalIdx})">Hapus</button>
+        </td>`:''}
+      </tr>`;
+    });
+    html+='</table></div>';
+  });
+  wrap.innerHTML=html;
+  document.getElementById('lastUpdate').textContent=
+    'Last Update: '+new Date(lastDate).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'});
+}
+
+// STORAGE
+function saveData(){localStorage.setItem('mtqData',JSON.stringify(data));}
+function exportData(){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='mtq-backup-'+new Date().toISOString().split('T')[0]+'.json';
+  a.click();
+}
+function importData(event){
+  const file=event.target.files[0];
+  const reader=new FileReader();
+  reader.onload=e=>{
+    data=JSON.parse(e.target.result);
+    saveData(); renderPublic();
+    alert('Data berhasil diimport!');
+  }
+  reader.readAsText(file);
+}
+
+// INIT
+renderPublic();
+</script>
+</body>
+</html>
